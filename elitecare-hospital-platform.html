@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EliteCare — Hospital Management Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0F2A3D;
+    --navy-deep:#081925;
+    --ivory:#F6F4EC;
+    --white:#FFFFFF;
+    --coral:#E1533D;
+    --coral-deep:#C13F2C;
+    --sage:#6E9C82;
+    --sage-pale:#E4EEE7;
+    --ink:#1B2228;
+    --muted:#5C6B70;
+    --line:#DAD5C7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ivory);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    color:var(--navy);
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{text-decoration:none;color:inherit;}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 32px;}
+  img,svg{display:block;}
+
+  /* motion */
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(246,244,236,0.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 32px; max-width:1200px; margin:0 auto;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Fraunces', serif; font-weight:700; font-size:21px; color:var(--navy);
+  }
+  .logo-mark{
+    width:30px; height:30px; position:relative;
+  }
+  .nav-links{
+    display:flex; gap:34px; font-size:14.5px; font-weight:500; color:var(--navy);
+  }
+  .nav-links a{ position:relative; padding:4px 0; }
+  .nav-links a::after{
+    content:''; position:absolute; left:0; bottom:-2px; width:0; height:1.5px;
+    background:var(--coral); transition:width 0.25s ease;
+  }
+  .nav-links a:hover::after{ width:100%; }
+  .nav-actions{ display:flex; align-items:center; gap:14px; }
+  .btn-ghost{
+    font-size:14px; font-weight:600; color:var(--navy); padding:9px 16px;
+    border:1px solid var(--navy); border-radius:3px; transition:all .2s ease;
+  }
+  .btn-ghost:hover{ background:var(--navy); color:var(--white); }
+  .btn-emergency{
+    display:flex; align-items:center; gap:8px;
+    background:var(--coral); color:var(--white); font-weight:600; font-size:14px;
+    padding:9px 18px; border-radius:3px; position:relative;
+  }
+  .pulse-dot{
+    width:8px; height:8px; border-radius:50%; background:var(--white);
+    animation:pulseDot 1.4s ease-in-out infinite;
+  }
+  @keyframes pulseDot{
+    0%,100%{ opacity:1; transform:scale(1); }
+    50%{ opacity:0.4; transform:scale(0.75); }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:88px 32px 0;
+    max-width:1200px; margin:0 auto;
+  }
+  .hero-grid{
+    display:grid; grid-template-columns:1.15fr 0.85fr; gap:56px; align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.14em;
+    color:var(--sage); text-transform:uppercase; margin-bottom:22px;
+  }
+  .eyebrow::before{
+    content:''; width:16px; height:1px; background:var(--sage);
+  }
+  .hero h1{
+    font-size:clamp(38px, 5vw, 60px); line-height:1.06; margin-bottom:22px;
+  }
+  .hero h1 em{ font-style:italic; color:var(--coral); font-weight:500;}
+  .hero p.lead{
+    font-size:17.5px; color:var(--muted); max-width:460px; line-height:1.65; margin-bottom:34px;
+  }
+  .hero-ctas{ display:flex; gap:14px; margin-bottom:52px; flex-wrap:wrap; }
+  .btn-primary{
+    background:var(--navy); color:var(--white); font-weight:600; font-size:15px;
+    padding:14px 26px; border-radius:3px; display:inline-flex; align-items:center; gap:10px;
+    transition:transform .2s ease, background .2s ease;
+  }
+  .btn-primary:hover{ background:var(--navy-deep); transform:translateY(-1px); }
+  .btn-secondary{
+    border:1px solid var(--navy); color:var(--navy); font-weight:600; font-size:15px;
+    padding:14px 26px; border-radius:3px; transition:all .2s ease;
+  }
+  .btn-secondary:hover{ background:var(--navy); color:var(--white); }
+
+  /* Vitals card */
+  .vitals-card{
+    background:var(--white); border-radius:8px; box-shadow:0 30px 60px -20px rgba(15,42,61,0.22);
+    padding:26px 26px 22px; position:relative; border:1px solid var(--line);
+  }
+  .vitals-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;}
+  .vitals-head .name{ font-weight:600; font-size:15px; color:var(--navy); }
+  .vitals-head .id{ font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted); }
+  .live-tag{
+    display:flex; align-items:center; gap:6px; font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px; color:var(--sage); text-transform:uppercase; letter-spacing:.08em;
+  }
+  .live-tag .dot{ width:6px; height:6px; background:var(--sage); border-radius:50%; animation:pulseDot 1.6s infinite;}
+  .ecg-strip{ width:100%; height:64px; margin:6px 0 18px; }
+  .ecg-strip path{
+    fill:none; stroke:var(--coral); stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+    stroke-dasharray:600; stroke-dashoffset:600;
+    animation:draw 3.2s linear infinite;
+  }
+  @keyframes draw{ to{ stroke-dashoffset:-600; } }
+  .vitals-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px;}
+  .vital-item .label{ font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:4px;}
+  .vital-item .value{ font-family:'IBM Plex Mono', monospace; font-size:20px; color:var(--navy); font-weight:500;}
+  .vital-item .value span{ font-size:12px; color:var(--muted); }
+  .appt-strip{
+    background:var(--sage-pale); border-radius:6px; padding:12px 14px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .appt-strip .t{ font-size:12.5px; color:var(--navy); font-weight:500; }
+  .appt-strip .d{ font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--sage); }
+
+  /* Pulse divider running full width */
+  .pulse-divider{ width:100%; height:56px; margin-top:64px; overflow:hidden; }
+  .pulse-divider svg{ width:200%; height:100%; }
+  .pulse-divider path{
+    fill:none; stroke:var(--navy); stroke-width:1.4; opacity:0.35;
+  }
+  .pulse-line-anim{ animation:slidePulse 14s linear infinite; }
+  @keyframes slidePulse{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+
+  /* ---------- STATS ---------- */
+  .stats{
+    background:var(--navy); padding:38px 32px;
+  }
+  .stats-grid{
+    max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:20px;
+  }
+  .stat{ text-align:left; border-left:1px solid rgba(255,255,255,0.15); padding-left:18px; }
+  .stat .num{ font-family:'IBM Plex Mono', monospace; font-size:30px; color:var(--white); font-weight:500; }
+  .stat .lbl{ font-size:12.5px; color:rgba(255,255,255,0.6); margin-top:4px; }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .section{ padding:96px 32px; max-width:1200px; margin:0 auto; }
+  .section-head{ max-width:560px; margin-bottom:56px; }
+  .section-head .eyebrow{ margin-bottom:14px; }
+  .section-head h2{ font-size:clamp(28px,3.4vw,40px); line-height:1.15; }
+  .section-head p{ color:var(--muted); font-size:16px; margin-top:14px; line-height:1.6; }
+
+  /* ---------- FEATURES (chart style) ---------- */
+  .feature-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden;
+  }
+  .feature-card{
+    background:var(--white); padding:30px 26px; position:relative;
+    transition:background .25s ease;
+  }
+  .feature-card:hover{ background:#FCFBF7; }
+  .feature-card.emergency{ background:var(--coral); }
+  .feature-card.emergency *{ color:var(--white) !important; }
+  .feature-card .fnum{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--muted); margin-bottom:22px; display:block;
+  }
+  .feature-card.emergency .fnum{ color:rgba(255,255,255,0.7) !important; }
+  .feature-icon{ width:34px; height:34px; margin-bottom:20px; }
+  .feature-card h3{ font-size:17px; font-weight:600; margin-bottom:8px; color:var(--navy); font-family:'IBM Plex Sans',sans-serif; }
+  .feature-card p{ font-size:13.5px; color:var(--muted); line-height:1.55; }
+
+  /* ---------- FLOW ---------- */
+  .flow{ display:grid; grid-template-columns:repeat(3,1fr); gap:28px; }
+  .flow-step{ position:relative; padding-top:26px; }
+  .flow-step .fs-num{
+    font-family:'Fraunces', serif; font-size:15px; color:var(--coral); font-style:italic;
+    position:absolute; top:0; left:0;
+  }
+  .flow-step h3{ font-size:19px; margin:20px 0 10px; }
+  .flow-step p{ color:var(--muted); font-size:14.5px; line-height:1.6; }
+  .flow-line{ height:1px; background:var(--line); margin-top:16px; position:relative; }
+  .flow-line::after{
+    content:''; position:absolute; top:-3px; left:0; width:7px; height:7px; border-radius:50%; background:var(--coral);
+  }
+
+  /* ---------- DOCTORS ---------- */
+  .doctor-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:22px; }
+  .doctor-card{ background:var(--white); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .doctor-photo{
+    height:160px; background:linear-gradient(135deg,var(--navy),var(--navy-deep));
+    display:flex; align-items:center; justify-content:center; position:relative;
+  }
+  .doctor-photo svg{ width:56px; height:56px; opacity:0.85; }
+  .doctor-info{ padding:18px 18px 20px; }
+  .doctor-info h3{ font-size:15.5px; font-family:'IBM Plex Sans',sans-serif; font-weight:600; color:var(--navy); }
+  .doctor-info .spec{ font-size:12.5px; color:var(--sage); margin:4px 0 10px; font-family:'IBM Plex Mono',monospace; }
+  .doctor-info .avail{ font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .doctor-info .avail .d{ width:6px; height:6px; border-radius:50%; background:var(--sage); }
+
+  /* ---------- TESTIMONIALS ---------- */
+  .testimonial-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .t-card{ background:var(--white); border:1px solid var(--line); border-radius:8px; padding:28px; }
+  .t-card .quote{ font-family:'Fraunces', serif; font-size:17px; font-style:italic; color:var(--ink); line-height:1.5; margin-bottom:20px; }
+  .t-foot{ display:flex; justify-content:space-between; align-items:center; font-size:12.5px; color:var(--muted); border-top:1px solid var(--line); padding-top:14px; }
+  .t-foot .who{ color:var(--navy); font-weight:600; }
+  .stars{ color:var(--coral); letter-spacing:2px; font-size:13px; }
+
+  /* ---------- EMERGENCY BAND ---------- */
+  .emergency-band{
+    background:var(--coral); padding:56px 32px; position:relative; overflow:hidden;
+  }
+  .emergency-band::before{
+    content:''; position:absolute; inset:0;
+    background-image:repeating-linear-gradient(90deg, transparent, transparent 78px, rgba(255,255,255,0.07) 79px, rgba(255,255,255,0.07) 80px);
+  }
+  .eb-inner{
+    max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:24px; position:relative;
+  }
+  .eb-inner h2{ color:var(--white); font-size:clamp(24px,3vw,32px); max-width:480px; }
+  .eb-inner p{ color:rgba(255,255,255,0.85); margin-top:8px; font-size:14.5px; }
+  .btn-white{
+    background:var(--white); color:var(--coral-deep); font-weight:700; font-size:15px;
+    padding:16px 30px; border-radius:3px; display:inline-flex; align-items:center; gap:10px;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{ background:var(--navy-deep); color:rgba(255,255,255,0.7); padding:64px 32px 28px; }
+  .footer-grid{
+    max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px;
+    padding-bottom:40px; border-bottom:1px solid rgba(255,255,255,0.1);
+  }
+  .footer-grid .logo{ color:var(--white); margin-bottom:14px;}
+  .footer-grid p{ font-size:13.5px; line-height:1.7; max-width:280px; color:rgba(255,255,255,0.55); }
+  .footer-col h4{ color:var(--white); font-size:13px; text-transform:uppercase; letter-spacing:.08em; margin-bottom:16px; font-family:'IBM Plex Mono',monospace; font-weight:500;}
+  .footer-col a{ display:block; font-size:14px; color:rgba(255,255,255,0.6); margin-bottom:11px; transition:color .2s; }
+  .footer-col a:hover{ color:var(--white); }
+  .footer-bottom{
+    max-width:1200px; margin:0 auto; padding-top:26px; display:flex; justify-content:space-between;
+    font-size:12.5px; color:rgba(255,255,255,0.4); flex-wrap:wrap; gap:10px;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:980px){
+    .nav-links{ display:none; }
+    .hero-grid{ grid-template-columns:1fr; }
+    .stats-grid{ grid-template-columns:repeat(2,1fr); }
+    .feature-grid{ grid-template-columns:repeat(2,1fr); }
+    .flow{ grid-template-columns:1fr; }
+    .doctor-grid{ grid-template-columns:repeat(2,1fr); }
+    .testimonial-row{ grid-template-columns:1fr; }
+    .footer-grid{ grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width:560px){
+    .feature-grid{ grid-template-columns:1fr; }
+    .doctor-grid{ grid-template-columns:1fr; }
+    .footer-grid{ grid-template-columns:1fr; }
+    nav{ padding:14px 20px; }
+    .hero{ padding:56px 20px 0; }
+    .section{ padding:64px 20px; }
+  }
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--coral); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">
+      <svg class="logo-mark" viewBox="0 0 30 30" fill="none">
+        <circle cx="15" cy="15" r="14" stroke="#0F2A3D" stroke-width="1.4"/>
+        <path d="M4 15H10L12.5 8L17 21L19.5 15H26" stroke="#E1533D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      EliteCare
+    </div>
+    <div class="nav-links">
+      <a href="#features">Platform</a>
+      <a href="#flow">How it works</a>
+      <a href="#doctors">Doctors</a>
+      <a href="#testimonials">Patients</a>
+    </div>
+    <div class="nav-actions">
+      <a href="#" class="btn-ghost">Patient Login</a>
+      <a href="#" class="btn-emergency"><span class="pulse-dot"></span> Emergency</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">24/7 Care Network</div>
+      <h1>Healthcare that meets you<br>at 2am, <em>not just</em> at noon.</h1>
+      <p class="lead">EliteCare brings booking, records, labs, and emergency response onto one platform — so patients get answers in minutes, not hospital hallways.</p>
+      <div class="hero-ctas">
+        <a href="#" class="btn-primary">Book an appointment →</a>
+        <a href="#features" class="btn-secondary">See the platform</a>
+      </div>
+    </div>
+
+    <div class="vitals-card">
+      <div class="vitals-head">
+        <div>
+          <div class="name">Anjali Rao</div>
+          <div class="id">PATIENT ID · EC-40217</div>
+        </div>
+        <div class="live-tag"><span class="dot"></span>Live</div>
+      </div>
+      <svg class="ecg-strip" viewBox="0 0 400 64" preserveAspectRatio="none">
+        <path d="M0 32 L60 32 L74 32 L84 8 L96 56 L106 32 L160 32 L172 32 L182 20 L192 44 L202 32 L400 32"/>
+      </svg>
+      <div class="vitals-row">
+        <div class="vital-item">
+          <div class="label">Heart Rate</div>
+          <div class="value">72 <span>bpm</span></div>
+        </div>
+        <div class="vital-item">
+          <div class="label">Blood Pressure</div>
+          <div class="value">118/76</div>
+        </div>
+      </div>
+      <div class="appt-strip">
+        <span class="t">Dr. Mehta — Cardiology</span>
+        <span class="d">TODAY · 4:30 PM</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="pulse-divider">
+    <svg viewBox="0 0 800 56" preserveAspectRatio="none">
+      <g class="pulse-line-anim">
+        <path d="M0 28 L120 28 L136 28 L148 4 L162 52 L174 28 L340 28 L356 28 L368 12 L380 44 L392 28 L560 28 L576 28 L588 4 L602 52 L614 28 L800 28"/>
+        <path d="M800 28 L920 28 L936 28 L948 4 L962 52 L974 28 L1140 28 L1156 28 L1168 12 L1180 44 L1192 28 L1360 28 L1376 28 L1388 4 L1402 52 L1414 28 L1600 28" transform="translate(-800,0)"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stats-grid">
+    <div class="stat"><div class="num">45,000+</div><div class="lbl">Patients treated</div></div>
+    <div class="stat"><div class="num">320</div><div class="lbl">Specialist doctors</div></div>
+    <div class="stat"><div class="num">24/7</div><div class="lbl">Emergency response</div></div>
+    <div class="stat"><div class="num">98.4%</div><div class="lbl">Patient satisfaction</div></div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="section-head">
+    <div class="eyebrow">The Platform</div>
+    <h2>Everything a patient needs, under one login.</h2>
+    <p>No separate apps for booking, no phone calls for lab results. EliteCare puts the whole hospital in one place.</p>
+  </div>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <span class="fnum">01</span>
+      <svg class="feature-icon" viewBox="0 0 34 34" fill="none"><rect x="5" y="7" width="24" height="22" rx="2" stroke="#0F2A3D" stroke-width="1.6"/><path d="M5 13H29" stroke="#0F2A3D" stroke-width="1.6"/><path d="M11 4V9M23 4V9" stroke="#E1533D" stroke-width="1.6" stroke-linecap="round"/><circle cx="17" cy="20" r="3" stroke="#6E9C82" stroke-width="1.6"/></svg>
+      <h3>Doctor Appointment Booking</h3>
+      <p>Filter by specialty, availability, and language — confirm a slot in under a minute.</p>
+    </div>
+    <div class="feature-card">
+      <span class="fnum">02</span>
+      <svg class="feature-icon" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="12" r="5" stroke="#0F2A3D" stroke-width="1.6"/><path d="M6 29C6 22.4 10.8 18 17 18C23.2 18 28 22.4 28 29" stroke="#0F2A3D" stroke-width="1.6"/></svg>
+      <h3>Patient Login</h3>
+      <p>One secure account for every visit, prescription, and family member on your plan.</p>
+    </div>
+    <div class="feature-card">
+      <span class="fnum">03</span>
+      <svg class="feature-icon" viewBox="0 0 34 34" fill="none"><path d="M13 4H21V10L27 24C27.8 26 26.3 28 24.1 28H9.9C7.7 28 6.2 26 7 24L13 10V4Z" stroke="#0F2A3D" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 22H23" stroke="#E1533D" stroke-width="1.6"/></svg>
+      <h3>Lab Reports</h3>
+      <p>Results post directly to your account, with plain-language summaries alongside the raw data.</p>
+    </div>
+    <div class="feature-card">
+      <span class="fnum">04</span>
+      <svg class="feature-icon" viewBox="0 0 34 34" fill="none"><rect x="7" y="4" width="20" height="26" rx="2" stroke="#0F2A3D" stroke-width="1.6"/><path d="M12 11H22M12 16H22M12 21H18" stroke="#6E9C82" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <h3>Medical History</h3>
+      <p>Every diagnosis, prescription, and visit in a single timeline any doctor on the network can read.</p>
+    </div>
+    <div class="feature-card">
+      <span class="fnum">05</span>
+      <svg class="feature-icon" viewBox="0 0 34 34" fill="none"><rect x="5" y="9" width="24" height="16" rx="2" stroke="#0F2A3D" stroke-width="1.6"/><path d="M5 14H29" stroke="#0F2A3D" stroke-width="1.6"/><circle cx="11" cy="20" r="1.4" fill="#E1533D"/></svg>
+      <h3>Online Payment</h3>
+      <p>Pay bills, split insurance claims, and download receipts — no billing desk queue.</p>
+    </div>
+    <div class="feature-card">
+      <span class="fnum">06</span>
+      <svg class="feature-icon" viewBox="0 0 34 34" fill="none"><path d="M4 20V15L8 10H21L24 15H30V20" stroke="#0F2A3D" stroke-width="1.6" stroke-linejoin="round"/><circle cx="10" cy="24" r="3" stroke="#0F2A3D" stroke-width="1.6"/><circle cx="24" cy="24" r="3" stroke="#0F2A3D" stroke-width="1.6"/><path d="M15 15V10M12.5 12.5H17.5" stroke="#E1533D" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <h3>Ambulance Booking</h3>
+      <p>Live GPS dispatch shows exact arrival time from the moment you request pickup.</p>
+    </div>
+    <div class="feature-card emergency">
+      <span class="fnum">07</span>
+      <svg class="feature-icon" viewBox="0 0 34 34" fill="none"><path d="M17 4L27 9V17C27 24 22.5 28.5 17 30C11.5 28.5 7 24 7 17V9L17 4Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 12V22M12 17H22" stroke="white" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <h3>Emergency Button</h3>
+      <p>One tap alerts the nearest care team and shares your live location and vitals instantly.</p>
+    </div>
+    <div class="feature-card">
+      <span class="fnum">08</span>
+      <svg class="feature-icon" viewBox="0 0 34 34" fill="none"><rect x="5" y="6" width="24" height="22" rx="2" stroke="#0F2A3D" stroke-width="1.6"/><path d="M5 12H29" stroke="#0F2A3D" stroke-width="1.6"/><path d="M11 17H23M11 21H18" stroke="#6E9C82" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <h3>Care Coordination</h3>
+      <p>Referrals, discharge notes, and follow-ups sync automatically between departments.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="flow">
+  <div class="section-head">
+    <div class="eyebrow">How it works</div>
+    <h2>From symptom to appointment in three steps.</h2>
+  </div>
+  <div class="flow">
+    <div class="flow-step">
+      <span class="fs-num">i.</span>
+      <h3>Tell us what's wrong</h3>
+      <p>Describe your symptoms or pick a specialty — the system matches you to the right department.</p>
+      <div class="flow-line"></div>
+    </div>
+    <div class="flow-step">
+      <span class="fs-num">ii.</span>
+      <h3>Pick a doctor and time</h3>
+      <p>See real-time availability across every EliteCare location and confirm instantly.</p>
+      <div class="flow-line"></div>
+    </div>
+    <div class="flow-step">
+      <span class="fs-num">iii.</span>
+      <h3>Walk in, already checked in</h3>
+      <p>Your history is already with the doctor. No forms, no repeating your story twice.</p>
+      <div class="flow-line"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="doctors">
+  <div class="section-head">
+    <div class="eyebrow">Specialists</div>
+    <h2>Doctors available this week.</h2>
+  </div>
+  <div class="doctor-grid">
+    <div class="doctor-card">
+      <div class="doctor-photo"><svg viewBox="0 0 34 34" fill="none"><circle cx="17" cy="12" r="6" stroke="white" stroke-width="1.6"/><path d="M5 30C5 22.5 10.4 17.5 17 17.5C23.6 17.5 29 22.5 29 30" stroke="white" stroke-width="1.6"/></svg></div>
+      <div class="doctor-info">
+        <h3>Dr. Kavita Mehta</h3>
+        <div class="spec">Cardiology</div>
+        <div class="avail"><span class="d"></span>Next slot: Today 4:30 PM</div>
+      </div>
+    </div>
+    <div class="doctor-card">
+      <div class="doctor-photo"><svg viewBox="0 0 34 34" fill="none"><circle cx="17" cy="12" r="6" stroke="white" stroke-width="1.6"/><path d="M5 30C5 22.5 10.4 17.5 17 17.5C23.6 17.5 29 22.5 29 30" stroke="white" stroke-width="1.6"/></svg></div>
+      <div class="doctor-info">
+        <h3>Dr. Rohan Iyer</h3>
+        <div class="spec">Orthopedics</div>
+        <div class="avail"><span class="d"></span>Next slot: Tomorrow 10:00 AM</div>
+      </div>
+    </div>
+    <div class="doctor-card">
+      <div class="doctor-photo"><svg viewBox="0 0 34 34" fill="none"><circle cx="17" cy="12" r="6" stroke="white" stroke-width="1.6"/><path d="M5 30C5 22.5 10.4 17.5 17 17.5C23.6 17.5 29 22.5 29 30" stroke="white" stroke-width="1.6"/></svg></div>
+      <div class="doctor-info">
+        <h3>Dr. Simran Kaur</h3>
+        <div class="spec">Pediatrics</div>
+        <div class="avail"><span class="d"></span>Next slot: Today 6:15 PM</div>
+      </div>
+    </div>
+    <div class="doctor-card">
+      <div class="doctor-photo"><svg viewBox="0 0 34 34" fill="none"><circle cx="17" cy="12" r="6" stroke="white" stroke-width="1.6"/><path d="M5 30C5 22.5 10.4 17.5 17 17.5C23.6 17.5 29 22.5 29 30" stroke="white" stroke-width="1.6"/></svg></div>
+      <div class="doctor-info">
+        <h3>Dr. Arjun Nair</h3>
+        <div class="spec">Neurology</div>
+        <div class="avail"><span class="d"></span>Next slot: Wed 9:00 AM</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="testimonials">
+  <div class="section-head">
+    <div class="eyebrow">Patients</div>
+    <h2>Trusted by the people who needed it most.</h2>
+  </div>
+  <div class="testimonial-row">
+    <div class="t-card">
+      <div class="quote">"I booked a cardiologist at midnight and was seen by 9am. The vitals were already on the doctor's screen when I walked in."</div>
+      <div class="t-foot"><span class="who">Priya Sharma</span><span class="stars">★★★★★</span></div>
+    </div>
+    <div class="t-card">
+      <div class="quote">"The emergency button called an ambulance to my exact location. It arrived in eleven minutes."</div>
+      <div class="t-foot"><span class="who">Vikram Desai</span><span class="stars">★★★★★</span></div>
+    </div>
+    <div class="t-card">
+      <div class="quote">"My father's entire medical history in one place means I never have to re-explain it to a new doctor."</div>
+      <div class="t-foot"><span class="who">Anjali Rao</span><span class="stars">★★★★★</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="emergency-band">
+  <div class="eb-inner">
+    <div>
+      <h2>In an emergency, every second is data.</h2>
+      <p>One tap shares your live location, vitals, and history with the nearest response team.</p>
+    </div>
+    <a href="#" class="btn-white"><span class="pulse-dot" style="background:var(--coral-deep)"></span> Trigger Emergency Response</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="logo">
+        <svg class="logo-mark" viewBox="0 0 30 30" fill="none">
+          <circle cx="15" cy="15" r="14" stroke="white" stroke-width="1.4"/>
+          <path d="M4 15H10L12.5 8L17 21L19.5 15H26" stroke="#E1533D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        EliteCare
+      </div>
+      <p>A single platform for booking, records, labs, and emergency response — built for hospitals that treat time as a vital sign.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <a href="#">Appointment Booking</a>
+      <a href="#">Patient Portal</a>
+      <a href="#">Lab Reports</a>
+      <a href="#">Billing</a>
+    </div>
+    <div class="footer-col">
+      <h4>Hospital</h4>
+      <a href="#">Our Doctors</a>
+      <a href="#">Departments</a>
+      <a href="#">Locations</a>
+      <a href="#">Careers</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Emergency: 108</a>
+      <a href="#">Contact Us</a>
+      <a href="#">Insurance</a>
+      <a href="#">Privacy Policy</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 EliteCare Hospital Network. All rights reserved.</span>
+    <span>Designed &amp; built by NorthStack</span>
+  </div>
+</footer>
+
+</body>
+</html>
